@@ -78,16 +78,32 @@ jobs:
         run: npm run build
 
   # ============================================
-  # Playwright E2E Tests (temporarily disabled)
+  # Playwright E2E Tests
   # ============================================
   playwright-tests:
     name: Playwright Tests
     runs-on: ubuntu-latest
-    if: false # Temporarily disabled
-    needs: [frontend-ci] # Run after frontend builds successfully
-    defaults:
-      run:
-        working-directory: ./playwright
+    if: false # Disabled - too slow for CI
+    needs: [frontend-ci]
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      MONGODB_URI: mongodb://localhost:27017/baby-bliss-ci
+      JWT_SECRET: ci-test-secret-key-playwright-2026
+      FRONTEND_URL: http://localhost:3000
+      CLOUDINARY_CLOUD_NAME: ci-placeholder
+      CLOUDINARY_API_KEY: ci-placeholder
+      CLOUDINARY_API_SECRET: ci-placeholder
 
     steps:
       - name: Checkout code
@@ -97,27 +113,54 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
-          cache-dependency-path: "./playwright/package-lock.json"
 
-      - name: Install Playwright dependencies
-        run: npm ci || npm install
+      - name: Install backend dependencies
+        working-directory: ./backend
+        run: npm install
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+      - name: Seed database (catalog + CI test data)
+        working-directory: ./backend
+        run: |
+          node src/seed.js
+          node src/seed-ci.js
+
+      - name: Start backend server
+        working-directory: ./backend
+        run: node src/index.js &
+        env:
+          NODE_ENV: test
+          PORT: 3001
+
+      - name: Wait for backend to be ready
+        run: |
+          for i in $(seq 1 30); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3001/api/auth/me 2>/dev/null || echo "000")
+            if [ "$STATUS" != "000" ]; then
+              echo "Backend is ready (HTTP $STATUS)"
+              break
+            fi
+            echo "Waiting for backend... ($i/30)"
+            sleep 2
+          done
 
       - name: Install frontend dependencies
         working-directory: ./frontend
         run: npm ci || npm install
 
-      - name: Build frontend
-        working-directory: ./frontend
-        run: npm run build
+      - name: Install Playwright dependencies
+        working-directory: ./playwright
+        run: npm ci || npm install
+
+      - name: Install Playwright browsers
+        working-directory: ./playwright
+        run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests
+        working-directory: ./playwright
         run: npx playwright test --project=chromium
         env:
           CI: true
+          NEXT_PUBLIC_API_URL: http://localhost:3001
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4
