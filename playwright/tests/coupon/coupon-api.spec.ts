@@ -157,7 +157,7 @@ test.describe('API Khuyến Mãi - Coupon CRUD (Backend thực)', () => {
     expect(createdCouponId).toBeTruthy();
   });
 
-  test('TC-API-03: Admin tạo mã trùng code → 400 lỗi', async ({ request }) => {
+  test('TC-API-03: Admin tạo mã trùng code → 422 lỗi', async ({ request }) => {
     const res = await request.post(`${API_URL}/api/coupons`, {
       headers: { Cookie: adminCookie },
       data: {
@@ -270,7 +270,7 @@ test.describe('API Khuyến Mãi - Coupon CRUD (Backend thực)', () => {
     expect(body.data.discountAmount).toBeGreaterThan(0);
   });
 
-  test('TC-API-11: Validate đơn hàng dưới mức tối thiểu → 400 lỗi', async ({ request }) => {
+  test('TC-API-11: Validate đơn hàng dưới mức tối thiểu → 422 lỗi', async ({ request }) => {
     const detail = await request.get(`${API_URL}/api/coupons/${createdCouponId}`, {
       headers: { Cookie: adminCookie },
     });
@@ -287,7 +287,7 @@ test.describe('API Khuyến Mãi - Coupon CRUD (Backend thực)', () => {
     expect(body.message).toContain('tối thiểu');
   });
 
-  test('TC-API-12: Validate mã không tồn tại → 400 lỗi', async ({ request }) => {
+  test('TC-API-12: Validate mã không tồn tại → 422 lỗi', async ({ request }) => {
     const res = await request.post(`${API_URL}/api/coupons/validate`, {
       headers: { Cookie: userCookie, 'Content-Type': 'application/json' },
       data: { code: 'MAKHONGTONTAI999', subtotal: 500000 },
@@ -298,7 +298,7 @@ test.describe('API Khuyến Mãi - Coupon CRUD (Backend thực)', () => {
     expect(body.message).toContain('không tồn tại');
   });
 
-  test('TC-API-13: Validate mã đã vô hiệu hóa → 400 lỗi', async ({ request }) => {
+  test('TC-API-13: Validate mã đã vô hiệu hóa → 422 lỗi', async ({ request }) => {
     // Tắt coupon trước
     await request.put(`${API_URL}/api/coupons/${createdCouponId}`, {
       headers: { Cookie: adminCookie },

@@ -361,7 +361,7 @@ export default function AdminCouponsPanel() {
                             coupon.isActive ? 'bg-green-500' : 'bg-gray-400'
                           }`}
                         />
-                        {coupon.isActive ? 'Hoạt động' : 'Tắt'}
+                        {coupon.isActive ? 'Tắt' : 'Hoạt động'}
                       </button>
                     </td>
                     <td className="py-3">
