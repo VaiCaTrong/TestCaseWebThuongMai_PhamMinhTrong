@@ -201,7 +201,8 @@ test.describe.serial('Demo User 01 - Wishlist Feature', () => {
     
     // Thêm sản phẩm lần đầu
     await productsPage.addToWishlistByIndex(0);
-    await page.waitForTimeout(300);
+    // Wait for button aria-label to confirm item was added to wishlist
+    await productsPage.productCards.nth(0).locator('button[aria-label="Xóa khỏi yêu thích"]').waitFor({ timeout: 5000 });
     
     // Kiểm tra sản phẩm đã trong wishlist (nút đã thay đổi)
     const isInWishlist = await productsPage.isProductInWishlist(0);
@@ -209,7 +210,8 @@ test.describe.serial('Demo User 01 - Wishlist Feature', () => {
     
     // Click lần 2 sẽ xóa khỏi wishlist (không phải thêm duplicate)
     await productsPage.clickWishlistButtonByIndex(0);
-    await page.waitForTimeout(300);
+    // Wait for button aria-label to confirm item was removed from wishlist
+    await productsPage.productCards.nth(0).locator('button[aria-label="Thêm vào yêu thích"]').waitFor({ timeout: 5000 });
     
     // Đi đến wishlist
     await wishlistPage.goto();

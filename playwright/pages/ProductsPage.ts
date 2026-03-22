@@ -62,16 +62,9 @@ export class ProductsPage extends BasePage {
 
   async isProductInWishlist(index: number): Promise<boolean> {
     const productCard = this.productCards.nth(index);
-    
-    // Kiểm tra xem button wishlist có class "active" hoặc filled heart icon
-    const wishlistButton = productCard.locator('button').filter({ 
-      has: this.page.locator('svg') 
-    }).first();
-    
-    // Kiểm tra class hoặc style để xác định trạng thái
-    const buttonClass = await wishlistButton.getAttribute('class') || '';
-    const isActive = buttonClass.includes('active') || buttonClass.includes('filled');
-    
-    return isActive;
+
+    // aria-label changes to 'Xóa khỏi yêu thích' when item is in wishlist
+    const likedButton = productCard.locator('button[aria-label="Xóa khỏi yêu thích"]');
+    return (await likedButton.count()) > 0;
   }
 }

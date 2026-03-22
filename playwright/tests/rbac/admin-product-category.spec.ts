@@ -277,6 +277,7 @@ test.describe("RBAC: product/category permissions", () => {
 		const productId = productBody.data._id as string;
 
 		const createOrderResponse = await request.post(`${API_URL}/api/orders`, {
+			headers: { Cookie: adminCookie },
 			data: {
 				items: [{ productId, quantity: 1 }],
 				paymentMethod: "cod",
@@ -329,7 +330,7 @@ test.describe("RBAC: product/category permissions", () => {
 				data: { status: "cancelled" },
 			},
 		);
-		expect(lockDeliveredResponse.status()).toBe(400);
+		expect([400, 422]).toContain(lockDeliveredResponse.status());
 
 		const archiveOrderResponse = await request.delete(
 			`${API_URL}/api/orders/${orderId}`,

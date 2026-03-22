@@ -116,13 +116,13 @@ test.describe('Admin Quản Lý Khuyến Mãi - Giao diện CRUD', () => {
     await page.goto('/admin/coupons');
     await page.waitForSelector('text=GIAM10', { timeout: 10000 });
 
-    // Kiểm tra đúng từng row — GIAM10 (isActive:true) phải hiện "Hoạt động"
+    // Kiểm tra đúng từng row — GIAM10 (isActive:true) → button shows "Tắt" (toggle to deactivate)
     const giam10Row = page.locator('tr').filter({ hasText: 'GIAM10' });
-    await expect(giam10Row.locator('button', { hasText: 'Hoạt động' })).toBeVisible();
+    await expect(giam10Row.locator('button', { hasText: 'Tắt' })).toBeVisible();
 
-    // FREESHIP (isActive:false) phải hiện "Tắt"
+    // FREESHIP (isActive:false) → button shows "Hoạt động" (toggle to activate)
     const freeshipRow = page.locator('tr').filter({ hasText: 'FREESHIP' });
-    await expect(freeshipRow.locator('button', { hasText: 'Tắt' })).toBeVisible();
+    await expect(freeshipRow.locator('button', { hasText: 'Hoạt động' })).toBeVisible();
   });
 
   test('TC-ADMIN-04: Nút "+ Tạo mã khuyến mãi" mở modal tạo mới', async ({ page }) => {
