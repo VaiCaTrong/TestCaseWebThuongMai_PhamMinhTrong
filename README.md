@@ -1,7 +1,7 @@
 # Baby Bliss - Nền Tảng Thương Mại Điện Tử Sản Phẩm Cho Bé
 
 Ứng dụng thương mại điện tử full-stack chuyên về sản phẩm cho bé, được xây dựng với Node.js/Express (backend), Next.js 16 (frontend) và Playwright (kiểm thử E2E). Giao diện hoàn toàn bằng tiếng Việt, thiết kế responsive, hỗ trợ đa nền tảng.
-
+test
 > *"Yêu thương từng khoảnh khắc"*
 
 ## Tính Năng Chính
