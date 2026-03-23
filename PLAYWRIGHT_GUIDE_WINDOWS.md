@@ -92,7 +92,7 @@ Chạy Header
 set SLOWMO=800 && npx playwright test tests/coupon/admin-coupon-ui.spec.ts --headed --project=chromium
 
 Chạy từng test riêng
-# PowerShell - Chạy TC-ADMIN-01
+# PowerShell - Chạy TC-ADMIN-05
 $env:SLOWMO=1500; npx playwright test tests/coupon/admin-coupon-ui.spec.ts --headed --project=chromium --grep "TC-ADMIN-05"
 
 
